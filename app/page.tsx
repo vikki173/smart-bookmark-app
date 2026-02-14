@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 
 export default function HomePage() {
@@ -10,6 +10,8 @@ export default function HomePage() {
 
   useEffect(() => {
     const check = async () => {
+      const supabase = createClient();
+
       const { data } = await supabase.auth.getSession();
 
       if (data.session) {
@@ -24,10 +26,12 @@ export default function HomePage() {
   }, [router]);
 
   const handleGoogleLogin = async () => {
+    const supabase = createClient();
+
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/bookmarks`,
+        redirectTo: `${window.location.origin}/auth/callback`,
       },
     });
   };
@@ -43,9 +47,7 @@ export default function HomePage() {
   return (
     <main className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-md bg-white rounded-2xl shadow p-6">
-        <h1 className="text-2xl font-bold text-gray-900">
-          Smart Bookmark App
-        </h1>
+        <h1 className="text-2xl font-bold text-gray-900">Smart Bookmark App</h1>
 
         <p className="mt-2 text-gray-600">
           Login with Google to manage your private bookmarks.
